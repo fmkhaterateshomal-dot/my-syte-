@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>🎧 سایت موزیکال من</title>
+  <style>
+      body {
+          text-align: center;
+          font-family: Tahoma;
+          background-color: #ffffff;
+          transition: background-color 0.5s ease;
+          overflow: hidden;
+      }
+
+      h1 {
+          color: #333;
+          margin-top: 30px;
+      }
+
+      button {
+          margin: 10px;
+          padding: 12px 25px;
+          font-size: 18px;
+          border: none;
+          border-radius: 12px;
+          color: white;
+          cursor: pointer;
+          transition: transform 0.1s ease, box-shadow 0.2s;
+      }
+
+      button:hover {
+          transform: scale(1.05);
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .green { background-color: #27ae60; }
+      .red { background-color: #e74c3c; }
+      .blue { background-color: #3498db; }
+      .all { background-color: #8e44ad; }
+
+      .progress-container {
+          width: 80%;
+          height: 10px;
+          background-color: #ddd;
+          border-radius: 5px;
+          margin: 30px auto;
+          position: relative;
+          cursor: pointer;
+      }
+
+      .progress-bar {
+          height: 100%;
+          width: 0;
+          background-color: #2ecc71;
+          border-radius: 5px;
+          transition: width 0.1s linear;
+      }
+
+      .pulse {
+          position: absolute;
+          width: 100px;
+          height: 100px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.5);
+          transform: scale(0);
+          animation: pulseEffect 0.6s ease-out forwards;
+          pointer-events: none;
+      }
+
+      @keyframes pulseEffect {
+          to {
+              transform: scale(5);
+              opacity: 0;
+          }
+      }
+
+      footer {
+          margin-top: 40px;
+          color: #888;
+          font-size: 14px;
+      }
+  </style>
+</head>
+<body>
+
+<!-- 🔒 رمز ورود -->
+<script>
+  const PASSWORD = "PresentSite!2025#X";
+  window.onload = function() {
+      let attempt = prompt("لطفاً رمز را وارد کنید:");
+      if (attempt !== PASSWORD) {
+          alert("رمز اشتباه است! دسترسی محدود شد.");
+          document.body.innerHTML = "<h2>🚫 دسترسی به سایت محدود شد</h2>";
+      }
+  };
+</script>
+
+<h1>🎶 پخش آهنگ با نوار پیشرفت 💫</h1>
+<p>روی هر رنگ کلیک کن یا بزن روی "پخش همه" 😍</p>
+
+<button class="green" onclick="playSound('green', event)">سبز 💚</button>
+<button class="red" onclick="playSound('red', event)">قرمز ❤️</button>
+<button class="blue" onclick="playSound('blue', event)">آبی 💙</button>
+<button class="all" onclick="playAll()">🎧 پخش همه</button>
+
+<div class="progress-container" onclick="seek(event)">
+    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<!-- 🎵 آهنگ‌ها -->
+<audio id="sound-green" src="ads.mp3"></audio>
+<audio id="sound-red" src="dd.mp3"></audio>
+<audio id="sound-blue" src="gg.mp3"></audio>
+
+<script>
+    const colors = ["green", "red", "blue"];
+    let currentIndex = 0;
+    let currentSound = null;
+    const progressBar = document.getElementById("progress-bar");
+    let progressInterval;
+
+    function playSound(color, event) {
+        document.body.style.backgroundColor = color;
+        document.querySelectorAll("audio").forEach(a => { a.pause(); a.currentTime = 0; });
+        currentSound = document.getElementById(`sound-${color}`);
+        currentSound.play();
+        updateProgress();
+
+        if (event) {
+            const pulse = document.createElement("div");
+            pulse.classList.add("pulse");
+            pulse.style.left = `${event.clientX - 50}px`;
+            pulse.style.top = `${event.clientY - 50}px`;
+            document.body.appendChild(pulse);
+            setTimeout(() => pulse.remove(), 600);
+        }
+    }
+
+    function updateProgress() {
+        clearInterval(progressInterval);
+        progressInterval = setInterval(() => {
+            if (currentSound && !currentSound.paused) {
+                const percent = (currentSound.currentTime / currentSound.duration) * 100;
+                progressBar.style.width = percent + "%";
+            }
+        }, 100);
+    }
+
+    function seek(event) {
+        if (currentSound) {
+            const container = event.currentTarget;
+            const clickX = event.offsetX;
+            const width = container.offsetWidth;
+            const percent = clickX / width;
+            currentSound.currentTime = percent * currentSound.duration;
+        }
+    }
+
+    function playAll() {
+        currentIndex = 0;
+        playNext();
+    }
+
+    function playNext() {
+        if (currentIndex >= colors.length) return;
+        const color = colors[currentIndex];
+        playSound(color);
+        const sound = document.getElementById(`sound-${color}`);
+        sound.onended = () => {
+            currentIndex++;
+            playNext();
+        };
+    }
+</script>
+
+<footer>ساخته شده با ❤️ توسط تو 😎</footer>
+</body>
+</html>
